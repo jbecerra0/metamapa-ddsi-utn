@@ -1,96 +1,119 @@
-# MetaMapa: Sistema de gestión de mapeos colaborativos
+# 🗺️ MetaMapa - Diseño de Sistemas de Información (UTN FRBA)
 
-## Integrantes del grupo
+![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=java&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
+![GraphQL](https://img.shields.io/badge/GraphQL-E10098?style=for-the-badge&logo=graphql&logoColor=white)
+![GeoTools](https://img.shields.io/badge/GeoTools-1169B0?style=for-the-badge&logo=map&logoColor=white)
 
-| Apellidos y Nombres               |  Legajo   | Usuario de GitHub |
-| --------------------------------- | :-------: | :---------------: |
-| Samudio, Dante Ezequiel           | 214.105–0 |     @SamDante     |
-| Melitón Clemente, Genaro          | 213.006–3 |  @genaromeliton   |
-| Gutiérrez Zevallos, José Leonardo | 212.988–7 |   @Leo-de-Riv3r   |
-| Becerra, José Luis                | 204.675–1 |    @jbecerra0     |
-| Polastri, Lucca                   | 214.015–9 |    @lpolastri     |
+**Trabajo Práctico Anual Integrador 2025 - Cátedra Diseño de Sistemas de Información (DDSI)**
 
-## Enunciado
+**MetaMapa** es un sistema de código abierto diseñado para la recopilación, visibilización y mapeo colaborativo de información geolocalizada. Permite agrupar "Hechos" provistos por diferentes fuentes de datos (estáticas, dinámicas y proxy) en "Colecciones" temáticas, aplicando algoritmos de consenso para asegurar la veracidad de la información distribuida.
 
-[TP Integrador Anual DDSI 2025 - MetaMapa](https://docs.google.com/document/d/1ctxGwWrnM0XmPii38KWod9mTzphzNxxPRg9HkpXyNBg)
+---
 
-# java-base-project
+## 🚀 Funcionalidades Principales
 
-Esta es una plantilla de proyecto diseñada para:
+- **Integración de Fuentes Híbridas:** Recopilación de datos desde fuentes estáticas (archivos CSV), dinámicas (carga colaborativa) y proxy (APIs externas).
+- **Servicio Agregador:** Componente central que unifica hechos de diferentes orígenes.
+- **Algoritmos de Consenso (Patrón Strategy):**
+  - *Consenso Absoluto*
+  - *Consenso Mayoría Simple*
+  - *Consenso Múltiples Menciones*
+- **Filtros Avanzados:** Filtrado por categoría, fecha de reporte/acontecimiento, departamento, municipio, provincia y fuente.
+- **Procesamiento Geoespacial:** Soporte de geodatos a través de **GeoTools** interactuando con shapefiles (`.shp`) de Argentina (`ARG_ADM1`, `ARG_ADM2`).
+- **APIs REST y GraphQL:** Exposición de servicios mediante endpoints REST tradicionales y consultas flexibles vía GraphQL.
+- **Seguridad JWT:** Autenticación y autorización para la API.
+- **Automatización (Schedulers):** Refresco periódico de colecciones y tareas en segundo plano.
+- **Filtro Anti-Spam:** Verificación automática de solicitudes de eliminación.
 
-- Java 17. :warning: Si bien el proyecto no lo limita explícitamente, el comando `mvn verify` no funcionará con versiones más antiguas de Java.
-- JUnit 5. :warning: La versión 5 de JUnit es la más nueva del framework y presenta algunas diferencias respecto a la versión "clásica" (JUnit 4). Para mayores detalles, ver:
-  - [Apunte de herramientas](https://docs.google.com/document/d/1VYBey56M0UU6C0689hAClAvF9ILE6E7nKIuOqrRJnWQ/edit#heading=h.dnwhvummp994)
-  - [Entrada de Blog (en inglés)](https://www.baeldung.com/junit-5-migration)
-  - [Entrada de Blog (en español)](https://www.paradigmadigital.com/dev/nos-espera-junit-5/)
-- Maven 3.8.1 o superior
+---
 
-## Ejecutar tests
+## 🛠️ Tecnologías Utilizadas
 
+- **Backend:** Java, Spring Boot
+- **Gestor de Dependencias:** Maven (`mvnw`)
+- **APIs:** Spring Web (REST), Spring for GraphQL
+- **Seguridad:** Spring Security, JSON Web Tokens (JWT)
+- **Persistencia:** JPA / Hibernate (con soporte para DTOs y Mappers)
+- **Geolocalización:** GeoTools API
+- **Procesamiento de Archivos:** OpenCSV / LectorCSV personalizado
+
+---
+
+## 📁 Estructura del Proyecto
+
+El repositorio principal cuenta actualmente con el módulo **`agregador`**, estructurado bajo una arquitectura por capas:
+
+```text
+agregador/
+├── .mvn/wrapper/          # Maven Wrapper
+├── src/main/java/.../dds/
+│   ├── config/            # Configuración de Seguridad (JWT), BD y GraphQL
+│   ├── controllers/       # Controladores REST y GraphQL (Agregador, Fuentes)
+│   ├── exceptions/        # Manejo global de excepciones
+│   ├── externalApi/       # Integraciones con APIs externas (ej. SpamApi)
+│   ├── listeners/         # Listeners de eventos
+│   ├── models/
+│   │   ├── dtos/          # Objetos de Transferencia de Datos (Entrada/Salida/GQL)
+│   │   ├── entities/      # Entidades de Dominio (Coleccion, Hecho, Solicitud, etc.)
+│   │   ├── events/        # Eventos de dominio
+│   │   └── repositories/  # Interfaces de acceso a datos (Spring Data JPA)
+│   ├── schedulers/        # Tareas programadas (ColeccionScheduler)
+│   └── services/          # Lógica de negocio y procesamiento (GeoTools, Fuentes)
+└── src/main/resources/
+    ├── application.properties  # Configuración del entorno
+    └── geodata/                # Shapefiles (ARG_ADM1, ARG_ADM2) para mapas
 ```
-mvn test
-```
 
-## Validar el proyecto de forma exahustiva
+---
 
-```
-mvn clean verify
-```
+## ⚙️ Instalación y Ejecución
 
-Este comando hará lo siguiente:
+### Prerrequisitos
+- **Java 17** o superior instalado.
+- Base de datos configurada (revisar `application.properties`).
 
-1.  Ejecutará los tests
-2.  Validará las convenciones de formato mediante checkstyle
-3.  Detectará la presencia de (ciertos) code smells
-4.  Validará la cobertura del proyecto
+### Pasos para correr el proyecto
 
-## Entrega del proyecto
+1. **Clonar el repositorio** y navegar a la carpeta del agregador:
+   ```bash
+   cd agregador
+   ```
 
-Para entregar el proyecto, crear un tag llamado `entrega-final`. Es importante que antes de realizarlo se corra la validación
-explicada en el punto anterior. Se recomienda hacerlo de la siguiente forma:
+2. **Descargar dependencias y compilar** el proyecto usando el Maven Wrapper incluido:
+   ```bash
+   # En Linux / macOS
+   ./mvnw clean install
 
-```
-mvn clean verify && git tag entrega-final && git push origin HEAD --tags
-```
+   # En Windows
+   mvnw.cmd clean install
+   ```
 
-## Configuración del IDE (IntelliJ)
+3. **Ejecutar la aplicación**:
+   ```bash
+   ./mvnw spring-boot:run
+   ```
 
-### Usar el SDK de Java 17
+El servidor iniciará (por defecto) en `http://localhost:8080`.
 
-1. En **File/Project Structure...**, ir a **Project Settings | Project**
-2. En **Project SDK** seleccionar la versión 17 y en **Project language level** seleccionar `17 - Sealed types, always-strict floating-point semantics`
+---
 
-![image](https://user-images.githubusercontent.com/39303639/228126065-221b9851-fb96-4f7f-a8e1-010732dc7ef6.png)
+## 🌐 Endpoints Principales (Resumen)
 
-### Usar fin de linea unix
+El sistema expone información a través de REST y GraphQL:
 
-1. En **File/Settings...**, ir a **Editor | Code Style**.
-2. En la lista **Line separator**, seleccionar `Unix and OS X (\n)`.
+- **GraphQL:** `/graphql` (Para consultas flexibles de Hechos y Colecciones).
+- **REST APIs (Agregador & Fuentes):**
+  - `GET /colecciones` - Obtener colecciones disponibles.
+  - `GET /colecciones/{id}/hechos` - Obtener hechos de una colección con algoritmos de consenso aplicados.
+  - `POST /solicitudes` - Crear solicitudes de eliminación (sujetas a filtro Spam).
 
-![image](https://user-images.githubusercontent.com/39303639/228126546-352289fa-8feb-4b39-99db-d8b860915fea.png)
+---
 
-### Tabular con dos espacios
+## 👥 Equipo de Trabajo
 
-1. En **File/Settings...**, ir a **Editor | Code Style | Java | Tabs and Indents**.
-2. Cambiar **Tab size**, **Indent** y **Continuation indent** a 2, 2 y 4 respectivamente:
-
-![image](https://user-images.githubusercontent.com/39303639/228127009-8c84ea72-969b-4e05-b311-45e3688a4164.png)
-
-### Ordenar los imports
-
-1. En **File/Settings...**, ir a **Editor | Code Style | Java | Imports**.
-2. Cambiar **Class count to use import with '\*'** y **Names count to use static import with '\*'** a un número muy alto (ej: 99).
-3. En **Import Layout**, dejarlo como se muestra a continuación:
-   - `import static all other imports`
-   - `<blank line>`
-   - `import all other imports`
-
-![image](https://user-images.githubusercontent.com/39303639/228126787-36f9ecff-27f2-4b99-bf11-a6bd89f67087.png)
-
-### Instalar y configurar Checkstyle
-
-1. Instalar el plugin https://plugins.jetbrains.com/plugin/1065-checkstyle-idea:
-2. En **File/Settings...**, ir a **Tools | Checkstyle**.
-3. Configurarlo activando los Checks de Google y la versión de Checkstyle `== 9.0.1`:
-
-![image](https://github.com/dds-utn/java-base-project/assets/11719816/b1edc122-4675-4f8d-bffc-9e3d3366fac6)
+* **[Becerra, José Luis](https://github.com/jbecerra0)** - Legajo: 204.675-1
+* **[Gutiérrez Zevallos, José Leonardo](https://github.com/Leo-de-Riv3r)** - Legajo: 212.988-7
+* **[Melitón Clemente, Genaro](https://github.com/genaromeliton)** - Legajo: 213.006-3
+* **[Polastri, Lucca](https://github.com/lpolastri)** - Legajo: 214.015-9
+* **[Samudio, Dante Ezequiel](https://github.com/SamDante)** - Legajo: 214.105-0
